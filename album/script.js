@@ -1,0 +1,245 @@
+/* =========================================================
+   EDIT YOUR 12 MONTHS HERE
+   1. Put photos in: images/month-01/ ... images/month-12/
+   2. Change each title, date, letter, and photo captions.
+   3. Add or remove lines in "photos" (1 to 4 looks best).
+      File names are case-sensitive once hosted online.
+   ========================================================= */
+const photo = (month, n, caption) => ({
+  src: `images/month-${String(month).padStart(2, "0")}/photo-${n}.jpg`,
+  caption
+});
+
+const MONTHS = [
+  { title: "Where We Began", date: "Month 1 date",
+    letter: "My love, this is where our story started. I still remember how happy I was.",
+    photos: [photo(1, 1, "Our first photo"), photo(1, 2, "That smile")] },
+  { title: "Getting Closer", date: "Month 2 date",
+    letter: "Every conversation made me want one more.",
+    photos: [photo(2, 1, "Just us")] },
+  { title: "Little Adventures", date: "Month 3 date",
+    letter: "Anywhere is a good place when you are there.",
+    photos: [photo(3, 1, "Out and about"), photo(3, 2, "Food trip"), photo(3, 3, "Going home")] },
+  { title: "Sweet Days", date: "Month 4 date",
+    letter: "You turn ordinary days into my favorite ones.",
+    photos: [photo(4, 1, "Sweet moment"), photo(4, 2, "Laughing together")] },
+  { title: "My Safe Place", date: "Month 5 date",
+    letter: "With you, I can simply be myself.",
+    photos: [photo(5, 1, "Home is you")] },
+  { title: "Half a Year", date: "Month 6 date",
+    letter: "Six months, and I would choose you all over again.",
+    photos: [photo(6, 1, "Six months"), photo(6, 2, "Celebrating"), photo(6, 3, "Us"), photo(6, 4, "Always")] },
+  { title: "Growing Together", date: "Month 7 date",
+    letter: "We are learning each other, patiently and honestly.",
+    photos: [photo(7, 1, "Side by side"), photo(7, 2, "Proud of us")] },
+  { title: "Through the Rain", date: "Month 8 date",
+    letter: "Thank you for staying, even on the hard days.",
+    photos: [photo(8, 1, "Still here")] },
+  { title: "Favorite Person", date: "Month 9 date",
+    letter: "You are the first one I want to tell everything to.",
+    photos: [photo(9, 1, "My person"), photo(9, 2, "Candid"), photo(9, 3, "Favorite view")] },
+  { title: "Little Things", date: "Month 10 date",
+    letter: "Your messages, your care, your laugh. I notice all of it.",
+    photos: [photo(10, 1, "Little things"), photo(10, 2, "Happy day")] },
+  { title: "Almost a Year", date: "Month 11 date",
+    letter: "Look how far we have come, love.",
+    photos: [photo(11, 1, "Nearly there")] },
+  { title: "One Whole Year", date: "Month 12 date",
+    letter: "Twelve months of you, and I am still so thankful.",
+    photos: [photo(12, 1, "One year"), photo(12, 2, "Forever next")] }
+];
+
+const INTRO = { title: "For You, My Love", text: "Twelve months, one page each.\nTurn the page and remember them with me." };
+const FINAL = { title: "Happy Anniversary", text: "Thank you for every day of this year.\nI love you, and I can't wait for our next chapter.\n\nForever yours" };
+
+/* ================= Album logic ================= */
+(() => {
+  const root = document.getElementById("love-album");
+  const $ = selector => root.querySelector(selector);
+  const book = $(".book"), left = $(".side.left"), right = $(".side.right"), cover = $(".cover");
+  const openBtn = $(".open-btn"), prevBtn = $(".prev-btn"), nextBtn = $(".next-btn");
+  const closeBtn = $(".close-btn"), counter = $(".counter");
+  const mobile = window.matchMedia("(max-width: 760px)");
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const TOTAL = MONTHS.length + 2;            // intro + months + final
+  let index = 0, isOpen = false, busy = false;
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function figure({ src, caption, date }) {
+    const fig = el("figure");
+    const img = el("img");
+    img.alt = caption || "Our photo";
+    img.onerror = () => img.replaceWith(el("div", "missing", `♥ Add ${src}`));
+    img.src = src;
+    fig.append(img, el("figcaption", "", [caption, date].filter(Boolean).join(", ")));
+    return fig;
+  }
+
+  function page(i) {
+    const node = el("article", "page " + (mobile.matches || i % 2 ? "is-right" : "is-left"));
+    const inner = el("div", "page-inner");
+    node.append(inner);
+
+    if (i === 0 || i === TOTAL - 1) {
+      const data = i === 0 ? INTRO : FINAL;
+      node.classList.add("special");
+      inner.append(el("div", "ornament", "❀♥❀"), el("h2", "", data.title), el("p", "letter", data.text));
+    } else {
+      const m = MONTHS[i - 1];
+      const photos = el("div", `photos count-${m.photos.length}`);
+      photos.append(...m.photos.map(figure));
+      inner.append(el("h2", "", m.title), el("p", "date", `Month ${i}: ${m.date}`),
+        photos, el("p", "letter", m.letter), el("div", "ornament", "♥"));
+    }
+    return node;
+  }
+
+  function show(side, i) { side.replaceChildren(page(i)); }
+
+  function render() {
+    if (mobile.matches) {
+      left.replaceChildren();
+      show(right, index);
+    } else {
+      index -= index % 2;
+      show(left, index);
+      show(right, index + 1);
+    }
+    updateControls();
+  }
+
+  function updateControls() {
+    const step = mobile.matches ? 1 : 2;
+    prevBtn.disabled = busy || index <= 0;
+    nextBtn.disabled = busy || index + step >= TOTAL;
+    closeBtn.disabled = busy;
+    const last = Math.min(index + step, TOTAL);
+    counter.textContent = `Page ${step === 1 ? last : `${index + 1}–${last}`} of ${TOTAL}`;
+  }
+
+  function animate(node, frames, duration) {
+    return node.animate(frames, {
+      duration: calm.matches ? 1 : duration,
+      easing: "cubic-bezier(.45,.05,.25,1)",
+      fill: "forwards"
+    }).finished;
+  }
+
+  async function turn(direction) {
+    const single = mobile.matches;
+    const step = single ? 1 : 2;
+    const target = index + direction * step;
+    if (!isOpen || busy || target < 0 || target >= TOTAL) return;
+    busy = true;
+    updateControls();
+
+    const forward = direction > 0;
+    const leaf = el("div", "leaf" + (forward ? "" : " backward"));
+    const front = el("div", "face front");
+    const back = el("div", "face back");
+    leaf.append(front, back);
+    let from = 0, to = forward ? -180 : 180;
+
+    if (single) {
+      front.append(page(forward ? index : target));
+      back.append(el("article", "page is-left"));
+      if (forward) show(right, target);
+      else { from = -180; to = 0; }
+    } else if (forward) {
+      front.append(page(index + 1));
+      back.append(page(target));
+      show(right, target + 1);
+    } else {
+      front.append(page(index));
+      back.append(page(target + 1));
+      show(left, target);
+    }
+
+    leaf.style.transform = `rotateY(${from}deg)`;
+    book.append(leaf);
+    await animate(leaf, [{ transform: `rotateY(${from}deg)` }, { transform: `rotateY(${to}deg)` }], 900);
+    index = target;
+    render();
+    leaf.remove();
+    busy = false;
+    updateControls();
+  }
+
+  const coverShut = { transform: "rotateY(0deg)", opacity: 1 };
+  const coverOpen = () => mobile.matches
+    ? { transform: "rotateY(-105deg)", opacity: 0 }
+    : { transform: "rotateY(-180deg)", opacity: 1 };
+
+  async function openAlbum() {
+    if (busy || isOpen) return;
+    busy = true;
+    index = 0;
+    render();
+    root.classList.remove("closed");
+    root.classList.add("moving");
+    await animate(cover, [coverShut, coverOpen()], 1200);
+    cover.classList.add("gone");
+    root.classList.remove("moving");
+    isOpen = true;
+    busy = false;
+    updateControls();
+    nextBtn.focus({ preventScroll: true });
+  }
+
+  async function closeAlbum() {
+    if (busy || !isOpen) return;
+    busy = true;
+    updateControls();
+    cover.classList.remove("gone");
+    root.classList.add("moving");
+    const closing = animate(cover, [coverOpen(), coverShut], 1100);
+    book.style.transform = mobile.matches ? "" : "translateX(-25%)";
+    await closing;
+    root.classList.add("closed");
+    root.classList.remove("moving");
+    book.style.transform = "";
+    cover.getAnimations().forEach(a => a.cancel());
+    isOpen = false;
+    busy = false;
+    openBtn.focus({ preventScroll: true });
+  }
+
+  openBtn.addEventListener("click", openAlbum);
+  closeBtn.addEventListener("click", closeAlbum);
+  nextBtn.addEventListener("click", () => turn(1));
+  prevBtn.addEventListener("click", () => turn(-1));
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight") turn(1);
+    if (e.key === "ArrowLeft") turn(-1);
+  });
+
+  // Swipe (touch) support
+  let startX = null, startY = 0;
+  book.addEventListener("pointerdown", e => {
+    if (e.pointerType !== "mouse") { startX = e.clientX; startY = e.clientY; }
+  });
+  book.addEventListener("pointerup", e => {
+    if (startX === null) return;
+    const dx = e.clientX - startX, dy = e.clientY - startY;
+    startX = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) turn(dx < 0 ? 1 : -1);
+  });
+
+  mobile.addEventListener("change", () => { if (isOpen) render(); });
+
+  // A few gentle floating hearts
+  for (let i = 0; i < 10; i++) {
+    const heart = el("span", "", "♥");
+    heart.style.cssText = `left:${i * 10 + 3}%;font-size:${12 + (i % 4) * 5}px;` +
+      `animation-duration:${11 + (i % 5) * 2}s;animation-delay:${-i * 1.7}s`;
+    $(".hearts").append(heart);
+  }
+  render();
+})();
