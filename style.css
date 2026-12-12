@@ -170,6 +170,10 @@ figcaption { font-style: italic; font-size: max(11px, 3.3cqw); line-height: 1.2;
 .leaf.backward { left: 0; transform-origin: right center; }
 .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .face.back { transform: rotateY(180deg); }
+.face::after { content: ""; position: absolute; inset: 0; background: #5b2a3c; opacity: var(--shade, 0); pointer-events: none; }
+.leaf { will-change: transform; }
+/* let horizontal swipes reach the script; vertical scrolling still works */
+.book, .book * { touch-action: pan-y pinch-zoom; }
 
 /* ---------- Controls ---------- */
 .controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 16px; z-index: 1; }

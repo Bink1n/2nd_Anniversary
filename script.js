@@ -126,16 +126,16 @@ const FINAL = { title: "Happy Anniversary", text: "Thank you for every day of th
   function animate(node, frames, duration) {
     return node.animate(frames, {
       duration: calm.matches ? 1 : duration,
-      easing: "cubic-bezier(.45,.05,.25,1)",
+      easing: "cubic-bezier(.3,.6,.3,1)",
       fill: "forwards"
     }).finished;
   }
 
-  async function turn(direction) {
+  // Builds the turning page. progress 0 = not turned, 1 = fully turned.
+  function beginTurn(direction) {
     const single = mobile.matches;
-    const step = single ? 1 : 2;
-    const target = index + direction * step;
-    if (!isOpen || busy || target < 0 || target >= TOTAL) return;
+    const target = index + direction * (single ? 1 : 2);
+    if (!isOpen || busy || target < 0 || target >= TOTAL) return null;
     busy = true;
     updateControls();
 
@@ -160,15 +160,36 @@ const FINAL = { title: "Happy Anniversary", text: "Thank you for every day of th
       back.append(page(target + 1));
       show(left, target);
     }
-
-    leaf.style.transform = `rotateY(${from}deg)`;
+    const flip = { leaf, target, progress: 0,
+      angle: p => `rotateY(${from + (to - from) * p}deg)` };
+    setProgress(flip, 0);
     book.append(leaf);
-    await animate(leaf, [{ transform: `rotateY(${from}deg)` }, { transform: `rotateY(${to}deg)` }], 900);
-    index = target;
+    return flip;
+  }
+
+  function setProgress(flip, p) {
+    flip.progress = p;
+    flip.leaf.style.transform = flip.angle(p);
+    flip.leaf.style.setProperty("--shade", Math.sin(p * Math.PI) * 0.25);
+  }
+
+  // Finishes the turn (complete = true) or lets the page fall back
+  async function endTurn(flip, complete) {
+    const goal = complete ? 1 : 0;
+    const distance = Math.abs(goal - flip.progress);
+    await animate(flip.leaf,
+      [{ transform: flip.angle(flip.progress) }, { transform: flip.angle(goal) }],
+      Math.max(220, 800 * distance));
+    if (complete) index = flip.target;
     render();
-    leaf.remove();
+    flip.leaf.remove();
     busy = false;
     updateControls();
+  }
+
+  function turn(direction) {
+    const flip = beginTurn(direction);
+    if (flip) endTurn(flip, true);
   }
 
   const coverShut = { transform: "rotateY(0deg)", opacity: 1 };
@@ -220,17 +241,35 @@ const FINAL = { title: "Happy Anniversary", text: "Thank you for every day of th
     if (e.key === "ArrowLeft") turn(-1);
   });
 
-  // Swipe (touch) support
-  let startX = null, startY = 0;
+  // Swipe: the page follows your finger
+  let drag = null;
   book.addEventListener("pointerdown", e => {
-    if (e.pointerType !== "mouse") { startX = e.clientX; startY = e.clientY; }
+    if (e.pointerType === "mouse" || !e.isPrimary || !isOpen || busy) return;
+    drag = { x: e.clientX, y: e.clientY, time: e.timeStamp, flip: null, direction: 0 };
   });
-  book.addEventListener("pointerup", e => {
-    if (startX === null) return;
-    const dx = e.clientX - startX, dy = e.clientY - startY;
-    startX = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) turn(dx < 0 ? 1 : -1);
+  window.addEventListener("pointermove", e => {
+    if (!drag || !e.isPrimary) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.flip) {
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) return;
+      drag.direction = dx < 0 ? 1 : -1;
+      drag.flip = beginTurn(drag.direction);
+      if (!drag.flip) { drag = null; return; }
+    }
+    const width = right.offsetWidth;
+    setProgress(drag.flip, Math.min(1, Math.max(0, -dx * drag.direction / width)));
   });
+  function release(e) {
+    if (!drag || !e.isPrimary) return;
+    const { flip, x, time, direction } = drag;
+    drag = null;
+    if (!flip) return;
+    const moved = (x - e.clientX) * direction;
+    const flick = moved > 30 && e.timeStamp - time < 300;
+    endTurn(flip, e.type === "pointerup" && (flick || flip.progress > 0.35));
+  }
+  window.addEventListener("pointerup", release);
+  window.addEventListener("pointercancel", release);
 
   mobile.addEventListener("change", () => { if (isOpen) render(); });
 
