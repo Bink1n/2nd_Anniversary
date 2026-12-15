@@ -11,22 +11,22 @@ const photo = (month, n, caption) => ({
 });
 
 const MONTHS = [
-  { title: "Where We Began", date: "Month 1 date",
-    letter: "My love, this is where our story started. I still remember how happy I was.",
+  { title: "Year Two Begins", date: "Month 1 date",
+    letter: "My love, this is where our second year began. I was so happy to start it with you.",
     photos: [photo(1, 1, "Our first photo"), photo(1, 2, "That smile")] },
-  { title: "Getting Closer", date: "Month 2 date",
+  { title: "Still Choosing You", date: "Month 2 date",
     letter: "Every conversation made me want one more.",
     photos: [photo(2, 1, "Just us")] },
   { title: "Little Adventures", date: "Month 3 date",
     letter: "Anywhere is a good place when you are there.",
     photos: [photo(3, 1, "Out and about"), photo(3, 2, "Food trip"), photo(3, 3, "Going home")] },
-  { title: "Sweet Days", date: "Month 4 date",
+  { title: "Still Sweet", date: "Month 4 date",
     letter: "You turn ordinary days into my favorite ones.",
     photos: [photo(4, 1, "Sweet moment"), photo(4, 2, "Laughing together")] },
   { title: "My Safe Place", date: "Month 5 date",
     letter: "With you, I can simply be myself.",
     photos: [photo(5, 1, "Home is you")] },
-  { title: "Half a Year", date: "Month 6 date",
+  { title: "Halfway Through Year Two", date: "Month 6 date",
     letter: "Six months, and I would choose you all over again.",
     photos: [photo(6, 1, "Six months"), photo(6, 2, "Celebrating"), photo(6, 3, "Us"), photo(6, 4, "Always")] },
   { title: "Growing Together", date: "Month 7 date",
@@ -41,16 +41,16 @@ const MONTHS = [
   { title: "Little Things", date: "Month 10 date",
     letter: "Your messages, your care, your laugh. I notice all of it.",
     photos: [photo(10, 1, "Little things"), photo(10, 2, "Happy day")] },
-  { title: "Almost a Year", date: "Month 11 date",
+  { title: "Almost Two Years", date: "Month 11 date",
     letter: "Look how far we have come, love.",
     photos: [photo(11, 1, "Nearly there")] },
-  { title: "One Whole Year", date: "Month 12 date",
+  { title: "Two Whole Years", date: "Month 12 date",
     letter: "Twelve months of you, and I am still so thankful.",
-    photos: [photo(12, 1, "One year"), photo(12, 2, "Forever next")] }
+    photos: [photo(12, 1, "Two years"), photo(12, 2, "Forever next")] }
 ];
 
 const INTRO = { title: "For You, My Love", text: "Twelve months, one page each.\nTurn the page and remember them with me." };
-const FINAL = { title: "Happy Anniversary", text: "Thank you for every day of this year.\nI love you, and I can't wait for our next chapter.\n\nForever yours" };
+const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day of these two years.\nI love you, and I can't wait for our next chapter.\n\nForever yours" };
 
 /* ================= Album logic ================= */
 (() => {
