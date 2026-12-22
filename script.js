@@ -11,45 +11,69 @@ const photo = (month, n, caption) => ({
 });
 
 const MONTHS = [
-  { title: "Year Two Begins", date: "Month 1 date",
+  {
+    title: "Year Two Begins", date: "January",
     letter: "My love, this is where our second year began. I was so happy to start it with you.",
-    photos: [photo(1, 1, "Our first photo"), photo(1, 2, "That smile")] },
-  { title: "Still Choosing You", date: "Month 2 date",
+    photos: [photo(1, 1, "Our first photo"), photo(1, 2, "That smile")]
+  },
+  {
+    title: "Still Choosing You", date: "February",
     letter: "Every conversation made me want one more.",
-    photos: [photo(2, 1, "Just us")] },
-  { title: "Little Adventures", date: "Month 3 date",
+    photos: [photo(2, 1, "Just us")]
+  },
+  {
+    title: "Little Adventures", date: "March",
     letter: "Anywhere is a good place when you are there.",
-    photos: [photo(3, 1, "Out and about"), photo(3, 2, "Food trip"), photo(3, 3, "Going home")] },
-  { title: "Still Sweet", date: "Month 4 date",
+    photos: [photo(3, 1, "Out and about"), photo(3, 2, "Food trip"), photo(3, 3, "Going home")]
+  },
+  {
+    title: "Still Sweet", date: "April",
     letter: "You turn ordinary days into my favorite ones.",
-    photos: [photo(4, 1, "Sweet moment"), photo(4, 2, "Laughing together")] },
-  { title: "My Safe Place", date: "Month 5 date",
+    photos: [photo(4, 1, "Sweet moment"), photo(4, 2, "Laughing together")]
+  },
+  {
+    title: "My Safe Place", date: "May",
     letter: "With you, I can simply be myself.",
-    photos: [photo(5, 1, "Home is you")] },
-  { title: "Halfway Through Year Two", date: "Month 6 date",
+    photos: [photo(5, 1, "Home is you")]
+  },
+  {
+    title: "Halfway Through Year Two", date: "June",
     letter: "Six months, and I would choose you all over again.",
-    photos: [photo(6, 1, "Six months"), photo(6, 2, "Celebrating"), photo(6, 3, "Us"), photo(6, 4, "Always")] },
-  { title: "Growing Together", date: "Month 7 date",
+    photos: [photo(6, 1, "Six months"), photo(6, 2, "Celebrating"), photo(6, 3, "Us"), photo(6, 4, "Always")]
+  },
+  {
+    title: "Growing Together", date: "July",
     letter: "We are learning each other, patiently and honestly.",
-    photos: [photo(7, 1, "Side by side"), photo(7, 2, "Proud of us")] },
-  { title: "Through the Rain", date: "Month 8 date",
+    photos: [photo(7, 1, "Side by side"), photo(7, 2, "Proud of us")]
+  },
+  {
+    title: "Through the Rain", date: "August",
     letter: "Thank you for staying, even on the hard days.",
-    photos: [photo(8, 1, "Still here")] },
-  { title: "Favorite Person", date: "Month 9 date",
+    photos: [photo(8, 1, "Still here")]
+  },
+  {
+    title: "Favorite Person", date: "September",
     letter: "You are the first one I want to tell everything to.",
-    photos: [photo(9, 1, "My person"), photo(9, 2, "Candid"), photo(9, 3, "Favorite view")] },
-  { title: "Little Things", date: "Month 10 date",
+    photos: [photo(9, 1, "My person"), photo(9, 2, "Candid"), photo(9, 3, "Favorite view")]
+  },
+  {
+    title: "Little Things", date: "October",
     letter: "Your messages, your care, your laugh. I notice all of it.",
-    photos: [photo(10, 1, "Little things"), photo(10, 2, "Happy day")] },
-  { title: "Almost Two Years", date: "Month 11 date",
+    photos: [photo(10, 1, "Little things"), photo(10, 2, "Happy day")]
+  },
+  {
+    title: "Almost Two Years", date: "November",
     letter: "Look how far we have come, love.",
-    photos: [photo(11, 1, "Nearly there")] },
-  { title: "Two Whole Years", date: "Month 12 date",
+    photos: [photo(11, 1, "Nearly there")]
+  },
+  {
+    title: "Two Whole Years", date: "December",
     letter: "Twelve months of you, and I am still so thankful.",
-    photos: [photo(12, 1, "Two years"), photo(12, 2, "Forever next")] }
+    photos: [photo(12, 1, "Two years"), photo(12, 2, "Forever next")]
+  }
 ];
 
-const INTRO = { title: "For You, My Love", text: "Twelve months, one page each.\nTurn the page and remember them with me." };
+const INTRO = { title: "For You, My Baby", text: "Twelve months, one page each.\nTurn the page and remember them with me." };
 const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day of these two years.\nI love you, and I can't wait for our next chapter.\n\nForever yours" };
 
 /* ================= Album logic ================= */
@@ -62,10 +86,7 @@ const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day o
   const mobile = window.matchMedia("(max-width: 760px)");
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   const TOTAL = MONTHS.length + 2;            // intro + months + final
-
-  // ONE source of truth: `index` is the page (desktop: left page of the spread)
-  // that is shown, or is being turned to. The counter is always drawn from it.
-  let index = 0, isOpen = false, busy = false, relayoutLater = false;
+  let index = 0, isOpen = false, busy = false;
 
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -78,56 +99,43 @@ const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day o
     const fig = el("figure");
     const img = el("img");
     img.alt = caption || "Our photo";
-    img.decoding = "async";
-    img.onerror = () => img.replaceWith(el("div", "missing", `\u2665 Add ${src}`));
+    img.onerror = () => img.replaceWith(el("div", "missing", `♥ Add ${src}`));
     img.src = src;
-    if (img.decode) img.decode().catch(() => {});   // decode early so it never flashes blank
     fig.append(img, el("figcaption", "", [caption, date].filter(Boolean).join(", ")));
     return fig;
   }
 
-  function build(i, single) {
-    const node = el("article", "page " + (single || i % 2 ? "is-right" : "is-left"));
+  function page(i) {
+    const node = el("article", "page " + (mobile.matches || i % 2 ? "is-right" : "is-left"));
     const inner = el("div", "page-inner");
     node.append(inner);
 
     if (i === 0 || i === TOTAL - 1) {
       const data = i === 0 ? INTRO : FINAL;
       node.classList.add("special");
-      inner.append(el("div", "ornament", "\u2740\u2665\u2740"), el("h2", "", data.title), el("p", "letter", data.text));
+      inner.append(el("div", "ornament", "❀♥❀"), el("h2", "", data.title), el("p", "letter", data.text));
     } else {
       const m = MONTHS[i - 1];
       const photos = el("div", `photos count-${m.photos.length}`);
       photos.append(...m.photos.map(figure));
       inner.append(el("h2", "", m.title), el("p", "date", `Month ${i}: ${m.date}`),
-        photos, el("p", "letter", m.letter), el("div", "ornament", "\u2665"));
+        photos, el("p", "letter", m.letter), el("div", "ornament", "♥"));
     }
     return node;
   }
 
-  // Each page is built ONCE and then only moved around. Rebuilding pages after
-  // every turn made the photos reload and flash blank.
-  const cache = new Map();
-  let cacheMode = null;
-  function page(i) {
-    if (cacheMode !== mobile.matches) { cache.clear(); cacheMode = mobile.matches; }
-    if (!cache.has(i)) cache.set(i, build(i, mobile.matches));
-    return cache.get(i);
-  }
-  function warmUp() {                           // load the pages around the current one
-    for (let i = index - 2; i <= index + 3; i++) if (i >= 0 && i < TOTAL) page(i);
-  }
+  function show(side, i) { side.replaceChildren(page(i)); }
 
-  // Puts the pages for `index` on the book (does not rebuild them)
-  function place() {
+  function render() {
     if (mobile.matches) {
       left.replaceChildren();
-      right.replaceChildren(page(index));
+      show(right, index);
     } else {
       index -= index % 2;
-      left.replaceChildren(page(index));
-      right.replaceChildren(page(index + 1));
+      show(left, index);
+      show(right, index + 1);
     }
+    updateControls();
   }
 
   function updateControls() {
@@ -136,10 +144,8 @@ const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day o
     nextBtn.disabled = busy || index + step >= TOTAL;
     closeBtn.disabled = busy;
     const last = Math.min(index + step, TOTAL);
-    counter.textContent = `Page ${step === 1 ? last : `${index + 1}\u2013${last}`} of ${TOTAL}`;
+    counter.textContent = `Page ${step === 1 ? last : `${index + 1}–${last}`} of ${TOTAL}`;
   }
-
-  function render() { place(); updateControls(); warmUp(); }
 
   function animate(node, frames, duration) {
     return node.animate(frames, {
@@ -149,8 +155,7 @@ const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day o
     }).finished;
   }
 
-  /* ---------- Page turning ---------- */
-  // progress 0 = page not turned, 1 = page fully turned
+  // Builds the turning page. progress 0 = not turned, 1 = fully turned.
   function beginTurn(direction) {
     const single = mobile.matches;
     const target = index + direction * (single ? 1 : 2);
@@ -163,24 +168,26 @@ const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day o
     const front = el("div", "face front");
     const back = el("div", "face back");
     leaf.append(front, back);
-    let from = 0, to = forward ? (single ? -90 : -180) : 180;
+    let from = 0, to = forward ? -180 : 180;
 
     if (single) {
       front.append(page(forward ? index : target));
       back.append(el("article", "page is-left"));
-      if (forward) right.replaceChildren(page(target));
-      else { from = -90; to = 0; }
+      if (forward) show(right, target);
+      else { from = -180; to = 0; }
     } else if (forward) {
       front.append(page(index + 1));
       back.append(page(target));
-      right.replaceChildren(page(target + 1));
+      show(right, target + 1);
     } else {
       front.append(page(index));
       back.append(page(target + 1));
-      left.replaceChildren(page(target));
+      show(left, target);
     }
-    const flip = { leaf, target, progress: 0,
-      angle: p => `rotateY(${from + (to - from) * p}deg)` };
+    const flip = {
+      leaf, target, progress: 0,
+      angle: p => `rotateY(${from + (to - from) * p}deg)`
+    };
     setProgress(flip, 0);
     book.append(leaf);
     return flip;
@@ -192,21 +199,18 @@ const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day o
     flip.leaf.style.setProperty("--shade", Math.sin(p * Math.PI) * 0.25);
   }
 
-  // Finishes the turn (complete) or lets the page fall back (not complete)
+  // Finishes the turn (complete = true) or lets the page fall back
   async function endTurn(flip, complete) {
     const goal = complete ? 1 : 0;
-    if (complete) { index = flip.target; updateControls(); }   // counter follows immediately
-    try {
-      await animate(flip.leaf,
-        [{ transform: flip.angle(flip.progress) }, { transform: flip.angle(goal) }],
-        Math.max(220, 800 * Math.abs(goal - flip.progress)));
-    } catch (error) { /* animation was cancelled: still clean up below */ }
-    finally {
-      place();                 // move the cached pages to their final places
-      flip.leaf.remove();
-      busy = false;
-      if (relayoutLater) { relayoutLater = false; render(); } else { updateControls(); warmUp(); }
-    }
+    const distance = Math.abs(goal - flip.progress);
+    await animate(flip.leaf,
+      [{ transform: flip.angle(flip.progress) }, { transform: flip.angle(goal) }],
+      Math.max(220, 800 * distance));
+    if (complete) index = flip.target;
+    render();
+    flip.leaf.remove();
+    busy = false;
+    updateControls();
   }
 
   function turn(direction) {
@@ -214,7 +218,6 @@ const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day o
     if (flip) endTurn(flip, true);
   }
 
-  /* ---------- Cover ---------- */
   const coverShut = { transform: "rotateY(0deg)", opacity: 1 };
   const coverOpen = () => mobile.matches
     ? { transform: "rotateY(-105deg)", opacity: 0 }
@@ -227,7 +230,7 @@ const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day o
     render();
     root.classList.remove("closed");
     root.classList.add("moving");
-    try { await animate(cover, [coverShut, coverOpen()], 1200); } catch (error) {}
+    await animate(cover, [coverShut, coverOpen()], 1200);
     cover.classList.add("gone");
     root.classList.remove("moving");
     isOpen = true;
@@ -244,7 +247,7 @@ const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day o
     root.classList.add("moving");
     const closing = animate(cover, [coverOpen(), coverShut], 1100);
     book.style.transform = mobile.matches ? "" : "translateX(-25%)";
-    try { await closing; } catch (error) {}
+    await closing;
     root.classList.add("closed");
     root.classList.remove("moving");
     book.style.transform = "";
@@ -264,7 +267,7 @@ const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day o
     if (e.key === "ArrowLeft") turn(-1);
   });
 
-  /* ---------- Swipe: the page follows your finger ---------- */
+  // Swipe: the page follows your finger
   let drag = null;
   book.addEventListener("pointerdown", e => {
     if (e.pointerType === "mouse" || !e.isPrimary || !isOpen || busy) return;
@@ -294,47 +297,14 @@ const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day o
   window.addEventListener("pointerup", release);
   window.addEventListener("pointercancel", release);
 
-  // If the browser takes the touch away (call, app switch), let go of the page
-  function dropDrag() {
-    if (!drag) return;
-    const { flip } = drag;
-    drag = null;
-    if (flip) endTurn(flip, false);
-  }
-  window.addEventListener("blur", dropDrag);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) dropDrag(); });
-
-  // Phone rotated or window resized: re-lay out, but never in the middle of a turn
-  mobile.addEventListener("change", () => {
-    if (!isOpen) return;
-    if (busy) relayoutLater = true; else render();
-  });
+  mobile.addEventListener("change", () => { if (isOpen) render(); });
 
   // A few gentle floating hearts
   for (let i = 0; i < 10; i++) {
-    const heart = el("span", "", "\u2665");
+    const heart = el("span", "", "♥");
     heart.style.cssText = `left:${i * 10 + 3}%;font-size:${12 + (i % 4) * 5}px;` +
       `animation-duration:${11 + (i % 5) * 2}s;animation-delay:${-i * 1.7}s`;
     $(".hearts").append(heart);
   }
   render();
-})();
-
-
-/* ===== Tap to turn (no buttons) ===== */
-(() => {
-  const root = document.getElementById("love-album");
-  const find = s => root.querySelector(s);
-  const book = find(".book"), prev = find(".prev-btn"), next = find(".next-btn"), close = find(".close-btn");
-  let x = 0, y = 0;
-  book.addEventListener("pointerdown", e => { x = e.clientX; y = e.clientY; });
-  book.addEventListener("click", e => {
-    if (root.classList.contains("closed") || e.target.closest(".cover")) return;
-    if (Math.hypot(e.clientX - x, e.clientY - y) > 10) return;   // that was a swipe
-    if (close.disabled) return;                                   // still turning
-    const box = book.getBoundingClientRect();
-    const button = e.clientX > box.left + box.width / 2 ? next : prev;
-    // left side of the first page, or right side of the last page: back to the cover
-    (button.disabled ? close : button).click();
-  });
 })();
