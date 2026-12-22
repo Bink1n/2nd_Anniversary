@@ -226,3 +226,8 @@ figcaption { font-style: italic; font-size: max(11px, 3.3cqw); line-height: 1.2;
   font: 700 calc(var(--pw) * .06)/1 "Cormorant Garamond", Georgia, serif;
 }
 .page-inner { scrollbar-width: thin; scrollbar-color: var(--rose) transparent; }
+
+
+/* ===== Tap to turn (no buttons) ===== */
+#love-album .controls .btn { display: none; }
+#love-album:not(.closed) .book { cursor: pointer; }
