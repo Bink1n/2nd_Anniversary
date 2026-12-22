@@ -144,13 +144,13 @@ const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day o
     const front = el("div", "face front");
     const back = el("div", "face back");
     leaf.append(front, back);
-    let from = 0, to = forward ? -180 : 180;
+    let from = 0, to = forward ? (mobile.matches ? -105 : -180) : 180;
 
     if (single) {
       front.append(page(forward ? index : target));
       back.append(el("article", "page is-left"));
       if (forward) show(right, target);
-      else { from = -180; to = 0; }
+      else { from = -105; to = 0; }
     } else if (forward) {
       front.append(page(index + 1));
       back.append(page(target));
@@ -161,7 +161,7 @@ const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day o
       show(left, target);
     }
     const flip = { leaf, target, progress: 0,
-      angle: p => `rotateY(${from + (to - from) * p}deg)` };
+      angle: p => `rotateY(${from + (to - from) * p}deg)`, fade: p => single ? (forward ? 1 - p : p) : 1 };
     setProgress(flip, 0);
     book.append(leaf);
     return flip;
@@ -169,7 +169,7 @@ const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day o
 
   function setProgress(flip, p) {
     flip.progress = p;
-    flip.leaf.style.transform = flip.angle(p);
+    flip.leaf.style.transform = flip.angle(p); flip.leaf.style.opacity = flip.fade(p);
     flip.leaf.style.setProperty("--shade", Math.sin(p * Math.PI) * 0.25);
   }
 
@@ -178,7 +178,7 @@ const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day o
     const goal = complete ? 1 : 0;
     const distance = Math.abs(goal - flip.progress);
     await animate(flip.leaf,
-      [{ transform: flip.angle(flip.progress) }, { transform: flip.angle(goal) }],
+      [{ transform: flip.angle(flip.progress), opacity: flip.fade(flip.progress) }, { transform: flip.angle(goal), opacity: flip.fade(goal) }],
       Math.max(220, 800 * distance));
     if (complete) index = flip.target;
     render();
