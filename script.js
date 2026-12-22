@@ -85,9 +85,7 @@ const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day o
   const closeBtn = $(".close-btn"), counter = $(".counter");
   const mobile = window.matchMedia("(max-width: 760px)");
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const FINAL_AT = MONTHS.length + 1;         // intro, months, final message,
-  const BONUS_AT = MONTHS.length + 2;         // then the 2027 bonus page
-  const TOTAL = BONUS_AT + 1;
+  const TOTAL = MONTHS.length + 2;            // intro + months + final
 
   // ONE source of truth: `index` is the page (desktop: left page of the spread)
   // that is shown, or is being turned to. The counter is always drawn from it.
@@ -112,72 +110,13 @@ const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day o
     return fig;
   }
 
-  /* ---------- Bonus page: Our Lucky Colors for 2027 ---------- */
-  // Edit the colors and their symbolic meanings here
-  const LUCKY = [
-    { name: "Red", hex: "#B52D43", meaning: "love, courage, confidence, and good fortune" },
-    { name: "Purple", hex: "#79518E", meaning: "wisdom, creativity, and prosperity" },
-    { name: "Orange", hex: "#E98A46", meaning: "warmth, happiness, and new opportunities" },
-    { name: "Gold", hex: "#D7AD55", meaning: "abundance, success, and blessings" }
-  ];
-  let chosen = -1;                              // remembered while you turn pages
-
-  function buildLucky(single, i) {
-    const node = el("article", "page lucky " + (single || i % 2 ? "is-right" : "is-left"));
-    const inner = el("div", "page-inner");
-    const palette = el("div", "lucky-palette");
-    const grid = el("div", "swatches");
-    const detail = el("p", "lucky-detail");
-    detail.setAttribute("aria-live", "polite");
-
-    function choose(n) {
-      chosen = n;
-      buttons.forEach((b, k) => b.setAttribute("aria-pressed", String(k === n)));
-      detail.textContent = n < 0 ? "Tap a color to see its meaning \u2661"
-        : `${LUCKY[n].name} \u2661 symbolizes ${LUCKY[n].meaning}.`;
-    }
-    const buttons = LUCKY.map((c, n) => {
-      const button = el("button", "swatch");
-      button.type = "button";
-      button.style.setProperty("--c", c.hex);
-      button.append(el("span", "dot"), el("span", "name", c.name));
-      button.addEventListener("click", () => {
-        choose(n);
-        if (!calm.matches) {
-          button.firstChild.animate([{ scale: 1 }, { scale: 1.18 }, { scale: 1 }], 350);
-          detail.animate([{ opacity: 0 }, { opacity: 1 }], 350);
-        }
-      });
-      return button;
-    });
-    grid.append(...buttons);
-    palette.append(grid, detail);
-    palette.addEventListener("click", e => e.stopPropagation());  // picking a color never turns the page
-
-    inner.append(
-      el("h2", "", "Our Lucky Colors for 2027 \u2661"),
-      el("p", "lucky-sub", "A new year, a new chapter, and another year of making memories together."),
-      palette,
-      el("p", "lucky-note", "Traditional, symbolic associations only, not a prediction."),
-      el("p", "lucky-closing", "Whatever color brings us luck in 2027, my favorite part of every year will always be spending it with you."),
-      el("p", "lucky-footer", "Still choosing you, every year. \u2661"));
-    node.append(inner);
-    choose(chosen);
-    return node;
-  }
-
   function build(i, single) {
-    if (i >= TOTAL) {                           // inside back cover beside the bonus page
-      const end = el("article", "page endpaper is-right");
-      end.append(el("span", "", "\u2661"));
-      return end;
-    }
-    if (i === BONUS_AT) return buildLucky(single, i);
     const node = el("article", "page " + (single || i % 2 ? "is-right" : "is-left"));
+    node.dataset.tone = i % 4;                   // which color mood this page uses
     const inner = el("div", "page-inner");
     node.append(inner);
 
-    if (i === 0 || i === FINAL_AT) {
+    if (i === 0 || i === TOTAL - 1) {
       const data = i === 0 ? INTRO : FINAL;
       node.classList.add("special");
       inner.append(el("div", "ornament", "\u2740\u2665\u2740"), el("h2", "", data.title), el("p", "letter", data.text));
@@ -222,8 +161,7 @@ const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day o
     nextBtn.disabled = busy || index + step >= TOTAL;
     closeBtn.disabled = busy;
     const last = Math.min(index + step, TOTAL);
-    const shown = step === 1 || index + 1 === last ? last : `${index + 1}\u2013${last}`;
-    counter.textContent = `Page ${shown} of ${TOTAL}`;
+    counter.textContent = `Page ${step === 1 ? last : `${index + 1}\u2013${last}`} of ${TOTAL}`;
   }
 
   function render() { place(); updateControls(); warmUp(); }
