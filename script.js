@@ -76,6 +76,13 @@ const MONTHS = [
 const INTRO = { title: "For You, My Baby", text: "Twelve months, one page each.\nTurn the page and remember them with me." };
 const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day of these two years.\nI love you, and I can't wait for our next chapter.\n\nForever yours" };
 
+/* ===== YOUR MESSAGE PAGE (page 14) =====
+   Type between the two backtick marks. Press Enter for a new line. */
+const MESSAGE = {
+  title: "My Message to You",
+  text: `Write your message here.`
+};
+
 /* ================= Album logic ================= */
 (() => {
   const root = document.getElementById("love-album");
@@ -85,7 +92,8 @@ const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day o
   const closeBtn = $(".close-btn"), counter = $(".counter");
   const mobile = window.matchMedia("(max-width: 760px)");
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const TOTAL = MONTHS.length + 2;            // intro + months + final
+  const TOTAL = MONTHS.length + 3;            // intro + months + your message + final
+  const MESSAGE_AT = MONTHS.length + 1, FINAL_AT = TOTAL - 1;
 
   // ONE source of truth: `index` is the page (desktop: left page of the spread)
   // that is shown, or is being turned to. The counter is always drawn from it.
@@ -111,13 +119,18 @@ const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day o
   }
 
   function build(i, single) {
+    if (i >= TOTAL) {                           // blank page beside the last page (desktop)
+      const end = el("article", "page endpaper is-right");
+      end.append(el("span", "", "\u2661"));
+      return end;
+    }
     const node = el("article", "page " + (single || i % 2 ? "is-right" : "is-left"));
-    node.dataset.tone = i % 4;                   // which color mood this page uses
+    node.dataset.tone = i % 4;
     const inner = el("div", "page-inner");
     node.append(inner);
 
-    if (i === 0 || i === TOTAL - 1) {
-      const data = i === 0 ? INTRO : FINAL;
+    if (i === 0 || i === MESSAGE_AT || i === FINAL_AT) {
+      const data = i === 0 ? INTRO : i === FINAL_AT ? FINAL : MESSAGE;
       node.classList.add("special");
       inner.append(el("div", "ornament", "\u2740\u2665\u2740"), el("h2", "", data.title), el("p", "letter", data.text));
     } else {
@@ -161,7 +174,8 @@ const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day o
     nextBtn.disabled = busy || index + step >= TOTAL;
     closeBtn.disabled = busy;
     const last = Math.min(index + step, TOTAL);
-    counter.textContent = `Page ${step === 1 ? last : `${index + 1}\u2013${last}`} of ${TOTAL}`;
+    const shown = step === 1 || index + 1 === last ? last : `${index + 1}\u2013${last}`;
+    counter.textContent = `Page ${shown} of ${TOTAL}`;
   }
 
   function render() { place(); updateControls(); warmUp(); }
