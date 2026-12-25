@@ -254,10 +254,10 @@ const MESSAGE = {
   }
 
   /* ---------- Cover ---------- */
-  const coverShut = { transform: "rotateY(0deg)", opacity: 1 };
+  const coverShut = { transform: "rotateY(0deg)" };
   const coverOpen = () => mobile.matches
-    ? { transform: "rotateY(-105deg)", opacity: 0 }
-    : { transform: "rotateY(-180deg)", opacity: 1 };
+    ? { transform: "rotateY(-90deg)" }
+    : { transform: "rotateY(-180deg)" };
 
   async function openAlbum() {
     if (busy || isOpen) return;
