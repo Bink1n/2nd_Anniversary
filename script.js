@@ -137,7 +137,7 @@ const MESSAGE = {
       const m = MONTHS[i - 1];
       const photos = el("div", `photos count-${m.photos.length}`);
       photos.append(...m.photos.map(figure));
-      inner.append(el("h2", "", m.title), el("p", "date", `Month ${i}: ${m.date}`),
+      inner.append(el("h2", "", m.title), el("p", "date", m.date),
         photos, el("p", "letter", m.letter), el("div", "ornament", "\u2665"));
     }
     return node;
