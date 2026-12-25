@@ -13,33 +13,33 @@ const photo = (month, n, caption) => ({
 const MONTHS = [
   {
     title: "Year Two Begins", date: "January",
-    letter: "My love, this is where our second year began. I was so happy to start it with you.",
-    photos: [photo(1, 1, "Our first photo"), photo(1, 2, "That smile")]
+    letter: "My baby, this is where our second year began. I was so happy to start it with you.",
+    photos: [photo(1, 2, "Our first photo"), photo(1, 1, "That smile")]
   },
   {
     title: "Still Choosing You", date: "February",
-    letter: "Every conversation made me want one more.",
-    photos: [photo(2, 1, "Just us")]
+    letter: "Every conversation still makes me want one more..🦖",
+    photos: [photo(2, 1, "Mad, but make it cute 🥰")]
   },
   {
     title: "Little Adventures", date: "March",
-    letter: "Anywhere is a good place when you are there.",
-    photos: [photo(3, 1, "Out and about"), photo(3, 2, "Food trip"), photo(3, 3, "Going home")]
+    letter: "Anywhere is a good place when you are there.🥰",
+    photos: [photo(3, 1, "Partners in kakulitan"), photo(3, 2, "Happy tummy, happy us"), photo(3, 3, "Pagod pero magkasama")]
   },
   {
     title: "Still Sweet", date: "April",
-    letter: "You turn ordinary days into my favorite ones.",
-    photos: [photo(4, 1, "Sweet moment"), photo(4, 2, "Laughing together")]
+    letter: "You turn ordinary days into my favorite ones.😍",
+    photos: [photo(4, 1, "Pout muna bago smile"), photo(4, 2, "Dito ka lang ")]
   },
   {
     title: "My Safe Place", date: "May",
-    letter: "With you, I can simply be myself.",
-    photos: [photo(5, 1, "Home is you")]
+    letter: "With you, I can simply be myself.❤️❤️❤️",
+    photos: [photo(5, 1, "✨Home is you✨")]
   },
   {
     title: "Halfway Through Year Two", date: "June",
     letter: "Six months, and I would choose you all over again.",
-    photos: [photo(6, 1, "Six months"), photo(6, 2, "Celebrating"), photo(6, 3, "Us"), photo(6, 4, "Always")]
+    photos: [photo(6, 1, "✨Six months"), photo(6, 2, "Celebrating✨"), photo(6, 4, "🦖Us"), photo(6, 3, "Always🦖")]
   },
   {
     title: "Growing Together", date: "July",
@@ -48,22 +48,22 @@ const MONTHS = [
   },
   {
     title: "Through the Rain", date: "August",
-    letter: "Thank you for staying, even on the hard days.",
+    letter: "Thank you for staying, even on the hard days.🥺🥺🥺",
     photos: [photo(8, 1, "Still here")]
   },
   {
     title: "Favorite Person", date: "September",
     letter: "You are the first one I want to tell everything to.",
-    photos: [photo(9, 1, "My person"), photo(9, 2, "Candid"), photo(9, 3, "Favorite view")]
+    photos: [photo(9, 1, "My person"), photo(9, 2, "cafe☕"), photo(9, 3, "Jeep na")]
   },
   {
     title: "Little Things", date: "October",
     letter: "Your messages, your care, your laugh. I notice all of it.",
-    photos: [photo(10, 1, "Little things"), photo(10, 2, "Happy day")]
+    photos: [photo(10, 1, "Little things"), photo(10, 2, "Happy date🥰")]
   },
   {
     title: "Almost Two Years", date: "November",
-    letter: "Look how far we have come, love.",
+    letter: "Look how far we have come, Baby.",
     photos: [photo(11, 1, "Nearly there")]
   },
   {
@@ -79,8 +79,24 @@ const FINAL = { title: "Happy 2nd Anniversary", text: "Thank you for every day o
 /* ===== YOUR MESSAGE PAGE (page 14) =====
    Type between the two backtick marks. Press Enter for a new line. */
 const MESSAGE = {
-  title: "My Message to You",
-  text: `Write your message here.`
+  title: "Message",
+  text: `HAPPY 2ND ANNIVERSARY!
+         Baby kooooo,
+         Gusto ko malaman mo na sobrang mahal na mahal kita.
+         Thank you for being my partner, my best friend, and my everything.
+         Salamat sa laging pag unaawa na kahit palagi tayong may hindi pag kakaintindihan,
+         Na nadadaan naman natin sa pag uusap sadyang may mga bagay lang talaga tayong hindi pag kakaunawaan minsan,
+         Pero kahit ganon naayos naman natin at nagkakaintindihan tayo sa huli.
+         Pasensya na kung minsan ay nagiging mainitin ako at hindi ko alam kung paano i express ang nararamdaman ko,
+         Pero gusto ko malaman mo na kahit ganon, mahal na mahal kita at hindi kita iiwan.
+         Hinding hindi kita iiwan o ipag papalit kahit kanino baby tandaan mo yan, ikaw lang pinaka maganda para sakin baby ko.
+         Sa mga panahong wala ako sa tabi mo sana almo mo kung gano kita kamahal at ka importante para sakin kahit na minsan naiisip mo na hindi ka importante sakin
+         sa mga panahon na na lulungkot tandaan mo nandito lang ako palagi para sayo baby, mahal na mahal kita sobra,
+         Tandaan mo baby walang papantay sayo, sa mga panahon na hindi ko napaparamdam sayo yung pag mamahal ko sayo tandaan mo baby mahal na mahal kita,
+         Ikaw lang nag papasaya sakin, ikaw lang ang nagpapangiti sakin, ikaw lang ang nagpaparamdam sakin na kamahal mahal ako.
+         Bawat araw na mag kasama tayo ay sobrang saya ko at nakilala kita mahal na mahal kita palagi baby,
+         Sabawat araw na dumarating araw araw kitang pipiliin at mamahalin pang habang buhay.
+        I LOVE YOU ALWAYS BABYYYYYYY KOOOOOOOOOOOO😘😘😘 HAPPY NEW YEAR AND 2nd ANNIVERSARY PO ULIT BABY KOOOOOOOOOOO😘🥰🥳`
 };
 
 /* ================= Album logic ================= */
