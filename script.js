@@ -188,6 +188,23 @@ const MESSAGE = {
     }).finished;
   }
 
+  /* ---------- Which side of a sheet is showing ---------- */
+  // Front up to 90 degrees, back after that. Set explicitly, so a mirrored
+  // front can never show even if a browser ignores backface-visibility.
+  const showsFront = degrees => Math.abs(degrees) <= 90;
+  function paintFaces(front, back, degrees) {
+    front.style.opacity = showsFront(degrees) ? 1 : 0;
+    back.style.opacity = showsFront(degrees) ? 0 : 1;
+  }
+  function swapFaces(front, back, fromDeg, toDeg, duration) {
+    const first = showsFront(fromDeg);
+    if (first === showsFront(toDeg)) return paintFaces(front, back, toDeg);
+    const at = (90 - Math.abs(fromDeg)) / (Math.abs(toDeg) - Math.abs(fromDeg));
+    [[front, first], [back, !first]].forEach(([face, on]) => animate(face,
+      [{ opacity: +on }, { opacity: +on, offset: at }, { opacity: +!on, offset: at }, { opacity: +!on }],
+      duration).catch(() => {}));
+  }
+
   /* ---------- Page turning ---------- */
   // progress 0 = page not turned, 1 = page fully turned
   function beginTurn(direction) {
@@ -218,8 +235,9 @@ const MESSAGE = {
       back.append(page(target + 1));
       left.replaceChildren(page(target));
     }
-    const flip = { leaf, target, progress: 0,
-      angle: p => `rotateY(${from + (to - from) * p}deg)` };
+    const flip = { leaf, front, back, target, progress: 0,
+      deg: p => from + (to - from) * p,
+      angle: p => `translateZ(1px) rotateY(${from + (to - from) * p}deg)` };
     setProgress(flip, 0);
     book.append(leaf);
     return flip;
@@ -228,6 +246,7 @@ const MESSAGE = {
   function setProgress(flip, p) {
     flip.progress = p;
     flip.leaf.style.transform = flip.angle(p);
+    paintFaces(flip.front, flip.back, flip.deg(p));
     flip.leaf.style.setProperty("--shade", Math.sin(p * Math.PI) * 0.25);
   }
 
@@ -236,9 +255,10 @@ const MESSAGE = {
     const goal = complete ? 1 : 0;
     if (complete) { index = flip.target; updateControls(); }   // counter follows immediately
     try {
+      const duration = Math.max(220, 800 * Math.abs(goal - flip.progress));
+      swapFaces(flip.front, flip.back, flip.deg(flip.progress), flip.deg(goal), duration);
       await animate(flip.leaf,
-        [{ transform: flip.angle(flip.progress) }, { transform: flip.angle(goal) }],
-        Math.max(220, 800 * Math.abs(goal - flip.progress)));
+        [{ transform: flip.angle(flip.progress) }, { transform: flip.angle(goal) }], duration);
     } catch (error) { /* animation was cancelled: still clean up below */ }
     finally {
       place();                 // move the cached pages to their final places
@@ -254,19 +274,42 @@ const MESSAGE = {
   }
 
   /* ---------- Cover ---------- */
-  const coverShut = { transform: "rotateY(0deg)" };
-  const coverOpen = () => mobile.matches
-    ? { transform: "rotateY(-90deg)" }
-    : { transform: "rotateY(-180deg)" };
+  const coverFront = $(".cover-front"), coverBack = $(".cover-back");
+  const backMark = coverBack.textContent;
+
+  function liftCover(opening, duration) {
+    const open = mobile.matches ? -90 : -180;
+    const from = opening ? 0 : open, to = opening ? open : 0;
+    swapFaces(coverFront, coverBack, from, to, duration);
+    return animate(cover, [from, to].map(d => ({ transform: `translateZ(2px) rotateY(${d}deg)` })), duration);
+  }
+  // Desktop: the inside of the cover IS the left page, so it travels with the cover
+  function carryPage() {
+    if (mobile.matches) return;
+    coverBack.classList.add("has-page");
+    coverBack.replaceChildren(page(index));
+  }
+  function dropPage() {
+    coverBack.classList.remove("has-page");
+    coverBack.textContent = backMark;
+  }
+  function resetCover() {
+    cover.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    coverFront.style.opacity = coverBack.style.opacity = "";
+  }
 
   async function openAlbum() {
     if (busy || isOpen) return;
     busy = true;
     index = 0;
     render();
-    root.classList.remove("closed");
+    resetCover();
+    carryPage();
     root.classList.add("moving");
-    try { await animate(cover, [coverShut, coverOpen()], 1200); } catch (error) {}
+    root.classList.remove("closed");
+    try { await liftCover(true, 1200); } catch (error) {}
+    place();                                   // the page stays exactly where it landed
+    dropPage();
     cover.classList.add("gone");
     root.classList.remove("moving");
     isOpen = true;
@@ -279,15 +322,19 @@ const MESSAGE = {
     if (busy || !isOpen) return;
     busy = true;
     updateControls();
-    cover.classList.remove("gone");
+    resetCover();
+    carryPage();
     root.classList.add("moving");
-    const closing = animate(cover, [coverOpen(), coverShut], 1100);
+    const closing = liftCover(false, 1100);
+    cover.classList.remove("gone");
     book.style.transform = mobile.matches ? "" : "translateX(-25%)";
     try { await closing; } catch (error) {}
     root.classList.add("closed");
     root.classList.remove("moving");
     book.style.transform = "";
-    cover.getAnimations().forEach(a => a.cancel());
+    resetCover();
+    dropPage();
+    place();
     isOpen = false;
     busy = false;
     openBtn.focus({ preventScroll: true });
