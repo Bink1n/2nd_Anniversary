@@ -353,7 +353,7 @@ const MESSAGE = {
   /* ---------- Swipe: the page follows your finger ---------- */
   let drag = null;
   book.addEventListener("pointerdown", e => {
-    if (e.pointerType === "mouse" || !e.isPrimary || !isOpen || busy) return;
+    if (e.button !== 0 || !e.isPrimary || !isOpen || busy) return;
     drag = { x: e.clientX, y: e.clientY, time: e.timeStamp, flip: null, direction: 0 };
   });
   window.addEventListener("pointermove", e => {
