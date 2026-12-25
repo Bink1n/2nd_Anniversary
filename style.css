@@ -340,3 +340,5 @@ figcaption { font-style: italic; font-size: max(11px, 3.3cqw); line-height: 1.2;
 /* ===== end palette theme ===== */
 
 #love-album .page.endpaper { display: grid; place-content: center; background: #f9dde4; color: #d9829b; font-size: 48px; }
+
+#love-album .open-btn { position: absolute; inset: 0; z-index: 2; opacity: 0; }
