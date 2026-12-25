@@ -355,3 +355,5 @@ figcaption { font-style: italic; font-size: max(11px, 3.3cqw); line-height: 1.2;
 
 #love-album .book { user-select: none; -webkit-user-select: none; }
 #love-album .book img { -webkit-user-drag: none; }
+
+#love-album:not(.closed) .book { cursor: grab; }

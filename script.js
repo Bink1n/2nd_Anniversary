@@ -362,6 +362,7 @@ const MESSAGE = {
     if (!drag.flip) {
       if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) return;
       drag.direction = dx < 0 ? 1 : -1;
+      const target = index + drag.direction * (mobile.matches ? 1 : 2); if (target < 0 || target >= TOTAL) { if (Math.abs(dx) > 60) { drag = null; closeAlbum(); } return; }
       drag.flip = beginTurn(drag.direction);
       if (!drag.flip) { drag = null; return; }
     }
@@ -406,20 +407,4 @@ const MESSAGE = {
   render();
 })();
 
-/* ===== Tap to turn (no buttons) ===== */
-(() => {
-  const root = document.getElementById("love-album");
-  const find = s => root.querySelector(s);
-  const book = find(".book"), prev = find(".prev-btn"), next = find(".next-btn"), close = find(".close-btn");
-  let x = 0, y = 0;
-  book.addEventListener("pointerdown", e => { x = e.clientX; y = e.clientY; });
-  book.addEventListener("click", e => {
-    if (root.classList.contains("closed") || e.target.closest(".cover")) return;
-    if (Math.hypot(e.clientX - x, e.clientY - y) > 10) return;   // that was a swipe
-    if (close.disabled) return;                                   // still turning
-    const box = book.getBoundingClientRect();
-    const button = e.clientX > box.left + box.width / 2 ? next : prev;
-    // left side of the first page, or right side of the last page: back to the cover
-    (button.disabled ? close : button).click();
-  });
-})();
+
