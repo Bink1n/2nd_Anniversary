@@ -447,27 +447,40 @@ const MESSAGE = {
 /* ===== Our song button on the December page ===== */
 (() => {
   const album = document.getElementById("love-album");
-  const song = new Audio("music/song.mp3");
-  song.preload = "none";
+  const track = "https://open.spotify.com/embed/track/6lanRgr6wXibZr8KgzXxBl";
   const button = document.createElement("button");
   button.type = "button";
   button.className = "song-btn";
-  const label = text => { button.textContent = text; };
-  const idle = () => label("\u266A Play our song");
-  idle();
+  button.textContent = "\u266A Play our song";
+  let player = null;
+  function closePlayer() {
+    if (player) player.remove();
+    player = null;
+    button.textContent = "\u266A Play our song";
+  }
   button.addEventListener("click", () => {
-    if (!song.paused) return song.pause();
-    song.play().catch(() => label("Wala pa ang music/song.mp3"));
+    if (player) return closePlayer();
+    player = document.createElement("div");
+    player.className = "song-player";
+    const frame = document.createElement("iframe");
+    frame.src = track;
+    frame.title = "A Thousand Years by Christina Perri";
+    frame.allow = "autoplay; clipboard-write; encrypted-media";
+    const close = document.createElement("button");
+    close.type = "button";
+    close.textContent = "\u2715";
+    close.setAttribute("aria-label", "Close player");
+    close.addEventListener("click", closePlayer);
+    player.append(close, frame);
+    album.append(player);
+    button.textContent = "\u2715 Close song";
   });
-  song.addEventListener("play", () => label("\u275A\u275A Pause song"));
-  song.addEventListener("pause", idle);
-  song.addEventListener("ended", idle);
   new MutationObserver(() => {
     if (button.isConnected) return;
     for (const title of album.querySelectorAll(".book h2")) {
       if (title.textContent === MONTHS[11].title) title.parentElement.append(button);
     }
   }).observe(album.querySelector(".book"), { childList: true, subtree: true });
-  new MutationObserver(() => { if (album.classList.contains("closed")) song.pause(); })
+  new MutationObserver(() => { if (album.classList.contains("closed")) closePlayer(); })
     .observe(album, { attributes: true, attributeFilter: ["class"] });
 })();
