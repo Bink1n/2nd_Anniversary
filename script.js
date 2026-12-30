@@ -447,15 +447,43 @@ const MESSAGE = {
 /* ===== Our song button on the December page ===== */
 (() => {
   const album = document.getElementById("love-album");
+  const book = album.querySelector(".book");
+  const source = "https://open.spotify.com/embed/track/6lanRgr6wXibZr8KgzXxBl";
+  const slot = document.createElement("div");
+  slot.className = "song-slot";
+  slot.textContent = "\u266A a thousand years \u00B7 Christina Perri";
   const player = document.createElement("iframe");
   player.className = "song-embed";
-  player.src = "https://open.spotify.com/embed/track/6lanRgr6wXibZr8KgzXxBl";
   player.title = "A Thousand Years by Christina Perri";
   player.allow = "autoplay; clipboard-write; encrypted-media";
-  new MutationObserver(() => {
-    if (player.isConnected) return;
-    for (const title of album.querySelectorAll(".book h2")) {
-      if (title.textContent === MONTHS[11].title) title.parentElement.append(player);
+  let ready = false, wasOpen = false;
+  player.addEventListener("load", () => { ready = true; line(); });
+  player.src = source;
+  album.append(player);
+  function line() {
+    const inner = slot.closest(".side") && slot.parentElement;
+    let show = ready && inner && !album.matches(".closed, .moving") && !book.querySelector(".leaf");
+    if (show) {
+      const s = slot.getBoundingClientRect(), i = inner.getBoundingClientRect(), a = album.getBoundingClientRect();
+      show = s.top >= i.top - 2 && s.bottom <= i.bottom + 2;
+      Object.assign(player.style, { left: `${s.left - a.left}px`, top: `${s.top - a.top}px`, width: `${s.width}px` });
     }
-  }).observe(album.querySelector(".book"), { childList: true, subtree: true });
+    player.classList.toggle("shown", Boolean(show));
+  }
+  new MutationObserver(() => {
+    if (!slot.isConnected) {
+      for (const title of album.querySelectorAll(".book h2")) {
+        if (title.textContent === MONTHS[11].title) title.parentElement.append(slot);
+      }
+    }
+    line();
+  }).observe(book, { childList: true, subtree: true });
+  new MutationObserver(() => {
+    const closed = album.classList.contains("closed");
+    if (closed && wasOpen) { ready = false; player.src = source; }
+    wasOpen = !closed;
+    line();
+  }).observe(album, { attributes: true, attributeFilter: ["class"] });
+  window.addEventListener("resize", line);
+  book.addEventListener("scroll", line, true);
 })();
