@@ -424,3 +424,22 @@ const MESSAGE = {
 })();
 
 
+
+/* ===== Finger scrolling for long pages ===== */
+(() => {
+  const book = document.querySelector("#love-album .book");
+  let box = null, startX = 0, startY = 0, startTop = 0, axis = "";
+  book.addEventListener("touchstart", e => {
+    box = e.target.closest(".page-inner");
+    if (!box || box.scrollHeight <= box.clientHeight + 4) { box = null; return; }
+    startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+    startTop = box.scrollTop; axis = "";
+  }, { passive: true });
+  book.addEventListener("touchmove", e => {
+    if (!box || e.touches.length > 1) return;
+    const dx = e.touches[0].clientX - startX, dy = e.touches[0].clientY - startY;
+    if (!axis && Math.hypot(dx, dy) > 8) axis = Math.abs(dy) > Math.abs(dx) ? "y" : "x";
+    if (axis !== "x" && e.cancelable) e.preventDefault();
+    if (axis === "y") box.scrollTop = startTop - dy;      // sideways stays a page swipe
+  }, { passive: false });
+})();
