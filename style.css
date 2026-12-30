@@ -360,3 +360,6 @@ figcaption { font-style: italic; font-size: max(11px, 3.3cqw); line-height: 1.2;
 
 #love-album .book::before { transform: none; z-index: -1; }
 #love-album:not(.closed):not(.moving) .book:not(:has(.leaf)) { transform-style: flat; }
+
+/* ===== Our song button ===== */
+#love-album .song-btn { align-self: center; flex-shrink: 0; min-height: 44px; padding: 8px 20px; border: 1px solid #D7AD55; border-radius: 30px; background: linear-gradient(120deg, #B52D43, #79518E); color: #fff; font: 700 max(14px, 4cqw) "Cormorant Garamond", Georgia, serif; cursor: pointer; }
