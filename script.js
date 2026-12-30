@@ -448,42 +448,61 @@ const MESSAGE = {
 (() => {
   const album = document.getElementById("love-album");
   const book = album.querySelector(".book");
-  const source = "https://open.spotify.com/embed/track/6lanRgr6wXibZr8KgzXxBl";
-  const slot = document.createElement("div");
-  slot.className = "song-slot";
-  slot.textContent = "\u266A a thousand years \u00B7 Christina Perri";
-  const player = document.createElement("iframe");
-  player.className = "song-embed";
-  player.title = "A Thousand Years by Christina Perri";
-  player.allow = "autoplay; clipboard-write; encrypted-media";
-  let ready = false, wasOpen = false;
-  player.addEventListener("load", () => { ready = true; line(); });
-  player.src = source;
-  album.append(player);
+  // month number, Spotify track id, and the card text. Add a line for more songs.
+  const SONGS = [
+    [10, "7vWHppvllFJXdXf0xplZum", "Your Universe \u00B7 Rico Blanco"],
+    [12, "6lanRgr6wXibZr8KgzXxBl", "a thousand years \u00B7 Christina Perri"]
+  ];
+  let wasOpen = false, lastUsed = null;
+  const songs = SONGS.map(([month, id, label]) => {
+    const slot = document.createElement("div");
+    slot.className = "song-slot";
+    slot.textContent = `\u266A ${label}`;
+    const player = document.createElement("iframe");
+    player.className = "song-embed";
+    player.title = label;
+    player.allow = "autoplay; clipboard-write; encrypted-media";
+    const song = { month, slot, player, ready: false, src: `https://open.spotify.com/embed/track/${id}` };
+    player.addEventListener("load", () => { song.ready = true; line(); });
+    player.src = song.src;
+    album.append(player);
+    return song;
+  });
+  const reset = song => { song.ready = false; song.player.src = song.src; };
   function line() {
-    const inner = slot.closest(".side") && slot.parentElement;
-    let show = ready && inner && !album.matches(".closed, .moving") && !book.querySelector(".leaf");
-    if (show) {
-      const s = slot.getBoundingClientRect(), i = inner.getBoundingClientRect(), a = album.getBoundingClientRect();
-      show = s.top >= i.top - 2 && s.bottom <= i.bottom + 2;
-      Object.assign(player.style, { left: `${s.left - a.left}px`, top: `${s.top - a.top}px`, width: `${s.width}px` });
+    const still = !album.matches(".closed, .moving") && !book.querySelector(".leaf");
+    for (const { slot, player, ready } of songs) {
+      const inner = slot.closest(".side") && slot.parentElement;
+      let show = ready && inner && still;
+      if (show) {
+        const s = slot.getBoundingClientRect(), i = inner.getBoundingClientRect(), a = album.getBoundingClientRect();
+        show = s.top >= i.top - 2 && s.bottom <= i.bottom + 2;
+        Object.assign(player.style, { left: `${s.left - a.left}px`, top: `${s.top - a.top}px`, width: `${s.width}px` });
+      }
+      player.classList.toggle("shown", Boolean(show));
     }
-    player.classList.toggle("shown", Boolean(show));
   }
   new MutationObserver(() => {
-    if (!slot.isConnected) {
+    for (const { month, slot } of songs) {
+      if (slot.isConnected) continue;
       for (const title of album.querySelectorAll(".book h2")) {
-        if (title.textContent === MONTHS[11].title) title.parentElement.append(slot);
+        if (title.textContent === MONTHS[month - 1].title) title.parentElement.append(slot);
       }
     }
     line();
   }).observe(book, { childList: true, subtree: true });
   new MutationObserver(() => {
     const closed = album.classList.contains("closed");
-    if (closed && wasOpen) { ready = false; player.src = source; }
+    if (closed && wasOpen) { songs.forEach(reset); lastUsed = null; }
     wasOpen = !closed;
     line();
   }).observe(album, { attributes: true, attributeFilter: ["class"] });
+  setInterval(() => {
+    const now = songs.find(s => s.player === document.activeElement);
+    if (!now || now === lastUsed) return;
+    if (lastUsed) reset(lastUsed);
+    lastUsed = now;
+  }, 400);
   window.addEventListener("resize", line);
   book.addEventListener("scroll", line, true);
 })();
