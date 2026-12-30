@@ -450,6 +450,9 @@ const MESSAGE = {
   const book = album.querySelector(".book");
   // month number, Spotify track id, and the card text. Add a line for more songs.
   const SONGS = [
+    [1, "7oMCyUv2mpT7Q4FWHnX2hZ", "Tahanan \u00B7 Adie"],
+    [4, "1EzrEOXmMH3G43AXT1y7pA", "I'm Yours \u00B7 Jason Mraz"],
+    [7, "1UPB5rYJ0bzn6mNSoAHrZC", "You'll Be in My Heart \u00B7 NIKI"],
     [10, "7vWHppvllFJXdXf0xplZum", "Your Universe \u00B7 Rico Blanco"],
     [12, "6lanRgr6wXibZr8KgzXxBl", "a thousand years \u00B7 Christina Perri"]
   ];
@@ -463,12 +466,18 @@ const MESSAGE = {
     player.title = label;
     player.allow = "autoplay; clipboard-write; encrypted-media";
     const song = { month, slot, player, ready: false, src: `https://open.spotify.com/embed/track/${id}` };
-    player.addEventListener("load", () => { song.ready = true; line(); });
-    player.src = song.src;
+    player.addEventListener("load", () => { if (!player.src) return; song.ready = true; line(); });
     album.append(player);
     return song;
   });
-  const reset = song => { song.ready = false; song.player.src = song.src; };
+  const reset = song => { if (song.player.src) { song.ready = false; song.player.src = song.src; } };
+  const counter = album.querySelector(".counter");
+  function warm() {
+    const page = parseInt(counter.textContent.replace(/^\D+/, ""), 10) || 1;
+    for (const s of songs) if (!s.player.src && Math.abs(s.month + 1 - page) <= 3) s.player.src = s.src;
+  }
+  new MutationObserver(warm).observe(counter, { childList: true, characterData: true, subtree: true });
+  warm();
   function line() {
     const still = !album.matches(".closed, .moving") && !book.querySelector(".leaf");
     for (const { slot, player, ready } of songs) {
