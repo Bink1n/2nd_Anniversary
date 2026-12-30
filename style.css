@@ -368,3 +368,5 @@ figcaption { font-style: italic; font-size: max(11px, 3.3cqw); line-height: 1.2;
 #love-album .song-player { position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); width: min(360px, calc(100% - 16px)); z-index: 20; }
 #love-album .song-player iframe { display: block; width: 100%; height: 80px; border: 0; border-radius: 12px; }
 #love-album .song-player button { position: absolute; right: -4px; top: -14px; width: 30px; height: 30px; border: 1px solid #D7AD55; border-radius: 50%; background: #fffaf6; color: #B52D43; cursor: pointer; }
+
+#love-album .song-embed { display: block; flex-shrink: 0; width: 100%; height: 80px; border: 0; border-radius: 12px; }
